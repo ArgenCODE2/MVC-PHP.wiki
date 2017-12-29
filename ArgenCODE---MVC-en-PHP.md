@@ -48,7 +48,22 @@ En **bienvenida** se realiza una instancia de la vista (en este caso la clase Bi
 Para ello se carga el template html (que ubicará todos los elementos de nuestro sitio) y se ejecuta el método **mostrarHTML** que enviará al navegador el contenido del template mezclado con los datos propios de nuestra vista.
 Veamos las clases Vista y Bienvenida para comprender mejor la ejecución:
 En la clase vista se definen propiedades para guardar avisos o mensajes de error para mostra al usuario, los datos propios de la ejecución y el template html.
-Lo importante es que se declara el método abstracto **mostrarHTML** obligando su implementación en todas las clases hijas.
+Lo principal es que se declara el método abstracto **mostrarHTML** obligando su implementación en todas las clases hijas.
 En **Bienvenida** se implementa mostarHTML, vemos que genera un array llamado diccionario donde se cargarán todas las cosas que se mostrarán.
-Luego se incluyen estos elementos en el template html y se muestra al usuario.
-Para incluir cada elemento en el template en su lugar se utilizan tags para reemplazar las cosas, en este caso lo que esté entre llaves se reemplazará en la i
+Luego se incluyen estos elementos en el template html con un foreach y se muestra al usuario.
+Para incluir cada elemento en el template en su lugar se utilizan tags para reemplazar las cosas, por ejemplo el contenido del array diccionario en la ubicaión 'areaTrabajo' se ubicará en el templete html en el lugar que está {areadeTrabajo}.
+De esta forma se van agregando los contenidos en la vista, logrando que no haya elementos html en el controlador ni en el modelo, todo dato a mostrar se guarda en una propiedad de la clase vista, y en este método mostrarHTML es cuando se combinan los elementos.
+Es esencial mantener esta conducta para lograr un buen código, que separe los elementos y que quede lo más ordenado posible.
+
+La pantalla de bienvenida muestra un formulario de login, en este ejemplo no hay conexión a base de datos por lo tanto se simulará la validación del usuario.
+El formulario de login direcciona al archivo index.php y envía por post el controlador controladorPrincipal y el método login.
+Nuevamente se el punto de ingreso es el archivo index.php, en este caso se ejecuta el método login del ControladorPrincipal.
+En el método login se recuperan los valores enviados por el usuario para iniciar sesión.
+Luego se instancia la vista, con un detalle adicional, se envía como parámetro la ubicación del un archivo javascript, esto es útil porque permite que cada vista tenga su propio javascrip con las validaciones o funciones que se necesiten en cada caso particular. Si hay funciones o cosas que deben tener todas las vistas se incluyen en la plantilla html, si hay funciones que solo se utilizan en una vista se incluyen acá, evitando cargar código innecesario.
+A continuación se hace una instancia del modelo y se ejectua el método login enviando los datos ingreados por el usuario.
+Con el resultado devuelto por el modelo se habilita o no el ingreso al sistema (en este caso solo aparece una leyenda).
+Veamos las clases Modelo y ModeloPrincipal:
+En Modelo tenemos los datos propios para conectar a la Base de Datos (en este caso MySQL) y métodos para abrir y cerrar la conexión.
+ModeloPrincipal solo tiene el método login donde habría que abrir la conexión, realizar la consulta a través de un scrip SQL o un SP, evaluar los resultados y luego cerrar la conexión.
+El resultado se la ejecución del método retorna al controlador donde se evalúan las reglas de negocio.
+Por último en el controlador se cargan los valores devueltos por el modelo en la vista y se ejecuta mostrarHTML.
